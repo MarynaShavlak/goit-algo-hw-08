@@ -1,27 +1,11 @@
-"""Двійкове дерево пошуку без балансування.
+"""Двійкове дерево пошуку (BST) без балансування.
 
-Клас :class:`BST` об'єднує усі операції, потрібні для домашньої роботи:
+Тут зібрані операції для домашньої роботи: пошук мінімуму й максимуму
+(Завдання 1), сума всіх ключів (Завдання 2) і вставка. Додатково є методи
+*_with_path і *_steps — вони повертають шлях від кореня та покроковий
+журнал, які потрібні демонстраціям для малювання.
 
-* :meth:`BST.find_min` / :meth:`BST.find_max` — найменше і найбільше
-  значення (Завдання 1);
-* :meth:`BST.tree_sum` / :meth:`BST.tree_sum_iter` — сума всіх значень
-  (Завдання 2);
-* :meth:`BST.insert` — вставка ключа (дублікати ігноруються);
-* допоміжні ``*_with_path`` і ``*_steps`` версії — повертають шлях
-  від кореня і покроковий журнал для візуалізації.
-
-Параметр конструктора ``verbose=True`` друкує повідомлення при кожній
-вставці — корисно для демонстрацій.
-
-Складність базових операцій:
-
-* ``find_min`` / ``find_max`` — ``O(h)`` часу, ``O(1)`` пам'яті
-  (ітеративна) або ``O(h)`` пам'яті (рекурсивна).
-* ``tree_sum`` — ``O(n)`` часу і ``O(h)`` пам'яті.
-
-Де ``h`` — висота дерева. У звичайному BST в найгіршому випадку
-``h = O(n)`` (вироджений у список), тому для гарантованої логарифмічної
-поведінки існує AVL — гл. :mod:`trees.avl`.
+verbose=True у конструкторі вмикає друк кожної вставки.
 """
 
 from __future__ import annotations
@@ -70,7 +54,7 @@ class BST:
     # Завдання 1: find_min / find_max
 
     def find_min(self) -> int:
-        """Ітеративний пошук мінімуму. ``O(h)`` часу, ``O(1)`` пам'яті."""
+        """Найменший ключ: від кореня весь час ідемо ліворуч."""
         if self.root is None:
             raise ValueError("Дерево порожнє — мінімуму не існує")
         node = self.root
@@ -79,7 +63,7 @@ class BST:
         return node.key
 
     def find_min_rec(self) -> int:
-        """Рекурсивний пошук мінімуму. ``O(h)`` пам'яті (стек)."""
+        """Те саме, що find_min, тільки рекурсивно."""
         if self.root is None:
             raise ValueError("Дерево порожнє — мінімуму не існує")
         return self._find_min_rec(self.root)
@@ -91,7 +75,7 @@ class BST:
         return BST._find_min_rec(node.left)
 
     def find_max(self) -> int:
-        """Ітеративний пошук максимуму. ``O(h)`` часу, ``O(1)`` пам'яті."""
+        """Найбільший ключ: від кореня весь час ідемо праворуч."""
         if self.root is None:
             raise ValueError("Дерево порожнє — максимуму не існує")
         node = self.root
@@ -100,7 +84,7 @@ class BST:
         return node.key
 
     def find_max_rec(self) -> int:
-        """Рекурсивний пошук максимуму. ``O(h)`` пам'яті (стек)."""
+        """Те саме, що find_max, тільки рекурсивно."""
         if self.root is None:
             raise ValueError("Дерево порожнє — максимуму не існує")
         return self._find_max_rec(self.root)
@@ -111,18 +95,18 @@ class BST:
             return node.key
         return BST._find_max_rec(node.right)
 
-    # --- версії, що повертають шлях (для візуалізації) ---
+    # Версії зі шляхом (для візуалізації)
 
     def find_min_with_path(self) -> Tuple[Optional[int], List[int]]:
-        """Повертає ``(мінімум, шлях від кореня)`` — для візуалізації."""
+        """Повертає (мінімум, шлях від кореня) — потрібно для малюнків."""
         return self._with_path(direction="left")
 
     def find_max_with_path(self) -> Tuple[Optional[int], List[int]]:
-        """Повертає ``(максимум, шлях від кореня)`` — для візуалізації."""
+        """Повертає (максимум, шлях від кореня) — потрібно для малюнків."""
         return self._with_path(direction="right")
 
     def _with_path(self, direction: str) -> Tuple[Optional[int], List[int]]:
-        """Спільна реалізація: йде в один бік (``left``/``right``) до кінця."""
+        """Спільне для min/max: йдемо в один бік (left/right) до кінця."""
         if self.root is None:
             return None, []
         node = self.root
@@ -132,7 +116,7 @@ class BST:
             path.append(node.key)
         return node.key, path
 
-    # --- покроковий журнал (для демонстрацій) ---
+    # Покроковий журнал (для демонстрацій)
 
     def find_min_steps(self) -> List[dict]:
         """Покроковий журнал пошуку мінімуму — для демонстрацій."""
@@ -180,7 +164,7 @@ class BST:
     # Завдання 2: tree_sum
 
     def tree_sum(self) -> int:
-        """Сума всіх ключів. Рекурсивний обхід. ``O(n)`` часу, ``O(h)`` пам'яті."""
+        """Сума всіх ключів (рекурсивний обхід)."""
         return self._sum(self.root)
 
     @staticmethod
@@ -190,7 +174,7 @@ class BST:
         return node.key + BST._sum(node.left) + BST._sum(node.right)
 
     def tree_sum_iter(self) -> int:
-        """Ітеративна версія через явний стек — безпечна для глибоких дерев."""
+        """Те саме без рекурсії, через явний стек (для дуже глибоких дерев)."""
         total = 0
         stack: List[BSTNode] = [self.root] if self.root else []
         while stack:

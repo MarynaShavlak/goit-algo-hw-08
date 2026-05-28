@@ -5,14 +5,14 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "goit-algo-hw-08"
 version = "0.1.0"
-description = "GoIT Algorithms HW-08: min/max and sum operations on BST and AVL trees"
+description = "GoIT Algorithms HW-08: min/max and sum on BST/AVL trees, plus minimum-cost cable merging with a min-heap"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
 authors = [
-    { name = "Serhii" }
+    { name = "Maryna Shavlak", email = "stronglav95@gmail.com" }
 ]
-keywords = ["bst", "avl", "binary-search-tree", "trees", "algorithms", "goit"]
+keywords = ["bst", "avl", "binary-search-tree", "trees", "min-heap", "heap", "huffman", "algorithms", "goit"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Education",
@@ -30,5 +30,5 @@ dependencies = [
 dev = ["pytest>=7.0"]
 
 [tool.setuptools.packages.find]
-include = ["trees*", "task1_find_min_max*", "task2_tree_sum*"]
+include = ["trees*", "task1_find_min_max*", "task2_tree_sum*", "cables*", "task3_connect_cables*"]
 exclude = ["tests*", "notebooks*"]
